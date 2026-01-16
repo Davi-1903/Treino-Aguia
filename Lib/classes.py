@@ -41,7 +41,7 @@ def wavefront_map(matrix: list[list[int]], start: tuple) -> list[list[int]]:
     return matrix
 
 
-def scale_map(mapa: list[list[int]], scale: float) -> list[list[int]]:
+def scale_map(mapa: list[list[int]], scale: int) -> list[list[int]]:
     new_mapa = []
     for row in range(len(mapa) * scale):
         new_row = []
@@ -91,7 +91,7 @@ class Mapa:
     
     def criar_tiles(self) -> None:
         layers = self.mapa.get_layer_by_name('Collision Block')
-        for x, y, surface in layers.tiles():
+        for x, y, surface in layers.tiles(): # type: ignore
             self.sprite_group_superficie.add(Tile((x * TILE_SIZE, y * TILE_SIZE), surface))
     
     def background_config(self, mapa_idx: int) -> None:
@@ -109,7 +109,7 @@ class Mapa:
                 for x, y, surface in layer.tiles():
                     screen.blit(surface, (x * TILE_SIZE + scroll, y * TILE_SIZE))
         for objetos in self.mapa.objects:
-            screen.blit(pygame.transform.rotate(objetos.image, -objetos.rotation), (objetos.x + scroll, objetos.y))
+            screen.blit(pygame.transform.rotate(objetos.image, -objetos.rotation), (objetos.x + scroll, objetos.y)) # type: ignore
     
     def draw_background(self, screen: pygame.Surface, scroll: int, parallax: bool) -> None:
         for idx, background in enumerate(self.backgrounds):
@@ -133,8 +133,8 @@ class Tile(pygame.sprite.Sprite):
 
 
 class SpriteSheet:
-    def __init__(self, sprite_sheet: str, size: tuple):
-        sprite_sheet = pygame.image.load(sprite_sheet).convert_alpha()
+    def __init__(self, sprite_sheet_path: str, size: tuple):
+        sprite_sheet = pygame.image.load(sprite_sheet_path).convert_alpha()
         width = sprite_sheet.get_width()
         height = sprite_sheet.get_height()
         self.sprite = []
@@ -185,7 +185,7 @@ class Projetil(pygame.sprite.Sprite):
     
     def colisao(self, sprite_groups: pygame.sprite.GroupSingle | pygame.sprite.Group) -> bool:
         for sprite_group in sprite_groups:
-            for item in pygame.sprite.spritecollide(self, sprite_group, False, pygame.sprite.collide_mask):
+            for item in pygame.sprite.spritecollide(self, sprite_group, False, pygame.sprite.collide_mask): # type: ignore
                 if isinstance(item, Personagem):
                     item.damage(self.dano)
                 return True
@@ -289,10 +289,10 @@ class CapivaraIsa(Personagem):
         if self.keys[pygame.K_f] and self.balas_cadencia == 0:
             self.balas_cadencia = 5
             if self.face_right:
-                self.sprite_group_projeteis.add(Bala((self.x_pos + 60, self.y_pos + 63), 28, 0, 10, (12, 6),  [self.sprite_group_inimigos, self.sprite_group_superficie]))
+                self.sprite_group_projeteis.add(Bala((self.x_pos + 60, self.y_pos + 63), 28, 0, 10, (12, 6),  [self.sprite_group_inimigos, self.sprite_group_superficie])) # type: ignore
             else:
-                self.sprite_group_projeteis.add(Bala((self.x_pos + 40, self.y_pos + 63), -28, 0, 10, (12, 6),  [self.sprite_group_inimigos, self.sprite_group_superficie]))
-            self.shooting_music.play()
+                self.sprite_group_projeteis.add(Bala((self.x_pos + 40, self.y_pos + 63), -28, 0, 10, (12, 6),  [self.sprite_group_inimigos, self.sprite_group_superficie])) # type: ignore
+            self.shooting_music.play() # type: ignore
         if self.balas_cadencia > 0:
             self.balas_cadencia -= 1
     
@@ -304,7 +304,7 @@ class CapivaraIsa(Personagem):
         self.x_pos += self.deslocamento_x
     
     def animar(self) -> None:
-        self.image_idx += self.speed_animation
+        self.image_idx += self.speed_animation # type: ignore
         if self.image_idx >= len(self.sprites_atual) and self.estado != 'JUMP':
             self.image_idx = 0
         elif self.image_idx >= len(self.sprites_atual) and self.estado == 'JUMP':
@@ -397,7 +397,7 @@ class Aguia(Personagem):
             self.rect = self.image.get_rect(topleft = (self.x_pos, self.y_pos))
             self.rect_colision = pygame.Rect(self.x_pos + 24, self.y_pos + 25, 80, 85)
     
-    def draw_life_bar(self) -> None:
+    def draw_life_bar(self): # type: ignore
         if self.life_dano > self.life:
             self.life_dano -= 4
         if self.life_show < self.life:
@@ -487,7 +487,7 @@ class Sensor:
         self.position = position
         self.direction = direction
     
-    def scan(self, tiles: pygame.sprite.Group) -> float:
+    def scan(self, tiles: pygame.sprite.Group) -> float | None:
         min_distance = None
         for tile in tiles:
             if self.direction == 'N' and tile.rect_colision.left <= self.position[0] <= tile.rect_colision.right and tile.rect_colision.bottom <= self.position[1]:
@@ -592,9 +592,9 @@ class Training:
         self.capybara = CapivaraIsa(positions[1], 200, True, self.screen, self.sprite_group_aguia, self.sprite_group_projeteis, self.mapa.sprite_group_superficie)
         self.sprite_group_capivara.add(self.capybara)
         for n in range(self.amount):
-            self.sprite_group_aguia.add(Aguia(positions[0], 600, False, self.screen, self.sprite_group_capivara, self.sprite_group_projeteis, self.mapa.sprite_group_superficie, change_weights(self.best_weights, SIGMA), change_biases(self.best_biases, SIGMA)))
+            self.sprite_group_aguia.add(Aguia(positions[0], 600, False, self.screen, self.sprite_group_capivara, self.sprite_group_projeteis, self.mapa.sprite_group_superficie, change_weights(self.best_weights, SIGMA), change_biases(self.best_biases, SIGMA))) # type: ignore
     
-    def get_positions(self) -> list[tuple, tuple]:
+    def get_positions(self) -> tuple:
         eagle_positions = POSITIONS_AGUIA[(self.cycles - 1) // 4]
         capivara_positions = POSITIONS_CAPIVARA[self.cycles - 1]
         return eagle_positions, capivara_positions
@@ -632,6 +632,11 @@ class Training:
     
     def new_match_2(self):
         matrix = wavefront_map(scale_map(MAPA_MATRIX, TILE_SIZE), (int(self.capybara.rect_colision.centery), int(self.capybara.rect_colision.centerx - self.scrolled)))
+        with open('wavefront.txt', 'w') as f:
+            for line in matrix:
+                for item in line:
+                    f.write(f'{item:>4}')
+                f.write('\n')
         for aguia in self.sprite_group_aguia:
             aguia.score.append(matrix[int(aguia.rect_colision.centery)][int(aguia.rect_colision.centerx - self.scrolled)])
         if self.cycles == self.cycles_limit:

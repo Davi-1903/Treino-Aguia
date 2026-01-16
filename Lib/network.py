@@ -1,4 +1,5 @@
 from numpy import exp, log, tanh, dot, array, random, sqrt, int64, float64
+from numpy.typing import ArrayLike
 from typing import Literal, Callable
 from random import gauss
 
@@ -31,7 +32,7 @@ class Neuron:
 
     @value.setter
     def value(self, raw_value: float):
-        if not isinstance(raw_value, (int, float, int64, float64)):
+        if not isinstance(raw_value, (int, float, int64, float64)): # type: ignore
             raise TypeError('The value must be a number.')
         self.__value = raw_value
     
@@ -41,7 +42,7 @@ class Neuron:
 
     @bias.setter
     def bias(self, raw_bias: float):
-        if not isinstance(raw_bias, (int, float, int64, float64)):
+        if not isinstance(raw_bias, (int, float, int64, float64)): # type: ignore
             raise TypeError('The bias must be a number.')
         self.__bias = raw_bias
 
@@ -69,7 +70,7 @@ class NeuronRecurrent(Neuron):
 
     @hidden_weights.setter
     def hidden_weights(self, raw_hidden_weights: float):
-        if not isinstance(raw_hidden_weights, (int, float, int64, float64)):
+        if not isinstance(raw_hidden_weights, (int, float, int64, float64)): # type: ignore
             raise TypeError('The hidden weights must be a number.')
         self.__hidden_weights = raw_hidden_weights
 
@@ -99,7 +100,7 @@ class Layer:
         for idx, bias in enumerate(biases):
             self.__neurons[idx].bias = bias
 
-    def set_values(self, values: list, weigths: array):
+    def set_values(self, values: list, weigths: ArrayLike):
         for idx, value in enumerate(dot(array(values), weigths)):
             self.__neurons[idx].value = value
     
@@ -114,7 +115,7 @@ class Layer:
     def set_hidden_weights(self, weights: list):
         for idx, weight in enumerate(weights):
             if isinstance(self.__neurons[idx], NeuronRecurrent):
-                self.__neurons[idx].hidden_weights = weight
+                self.__neurons[idx].hidden_weights = weight # type: ignore
 
 
 class Network:
@@ -125,9 +126,9 @@ class Network:
         self.__layers = []
         for idx in range(1, len(structure)):
             self.__layers.append(Layer(**structure[idx]))
-        self.set_weights(weights, weights_initialization)
-        self.set_biases(biases)
-        self.set_hidden_weights(hidden_weights)
+        self.set_weights(weights, weights_initialization) # type: ignore
+        self.set_biases(biases) # type: ignore
+        self.set_hidden_weights(hidden_weights) # type: ignore
 
     def set_weights(self, weights: list, weights_initialization: Literal['random', 'xavier', 'he', 'lecun'] = 'random'):
         self.__weights = weights
