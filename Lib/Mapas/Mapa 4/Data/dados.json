@@ -1,0 +1,22 @@
+{
+    "particulas": false,
+    "kit_medico": {
+        "quantidade": 3,
+        "cura": 100
+    },
+    "parallax": false,
+    "personagens": [
+        {
+            "personagem": "capivara",
+            "inicio": [50, 500],
+            "life": 200,
+            "faceRight": false
+        },
+        {
+            "personagem": "aguia",
+            "inicio": [1130, 300],
+            "life": 600,
+            "faceRight": false
+        }
+    ]
+}

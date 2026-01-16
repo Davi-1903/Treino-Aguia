@@ -1,0 +1,10 @@
+{
+    "structure": [
+        {"numbers_of_neurons": 10},
+        {"numbers_of_neurons": 7, "activation_function": "leaky_relu"},
+        {"numbers_of_neurons": 7, "activation_function": "leaky_relu"},
+        {"numbers_of_neurons": 5, "activation_function": "leaky_relu"},
+        {"numbers_of_neurons": 3, "activation_function": "relu"}
+    ],
+    "weights_initialization": "he"
+}
